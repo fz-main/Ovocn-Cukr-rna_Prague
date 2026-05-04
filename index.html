@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ovocná Cukrárna Hana Rašínová | Praha 6</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300;1,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #fdf6ee;
+    --rose: #e8a598;
+    --rose-deep: #c9655a;
+    --gold: #c9a96e;
+    --gold-light: #f0d9b5;
+    --brown: #4a2c2a;
+    --brown-mid: #7a4f3a;
+    --pink-soft: #f9e8e3;
+    --green: #6b8f6b;
+    --text: #2d1b1a;
+    --text-light: #7a5a52;
+    --white: #ffffff;
+    --shadow: rgba(74,44,42,0.18);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ─── CUSTOM CURSOR ─── */
+  #cursor {
+    position: fixed; width: 18px; height: 18px;
+    background: var(--rose-deep); border-radius: 50%;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: transform .15s ease, width .2s, height .2s, background .2s;
+    mix-blend-mode: multiply;
+  }
+  #cursor-ring {
+    position: fixed; width: 44px; height: 44px;
+    border: 1.5px solid var(--gold); border-radius: 50%;
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: transform .35s ease, width .3s, height .3s;
+  }
+  body:has(a:hover) #cursor, body:has(button:hover) #cursor { width: 28px; height: 28px; }
+  body:has(a:hover) #cursor-ring, body:has(button:hover) #cursor-ring { width: 60px; height: 60px; }
+
+  /* ─── PRELOADER ─── */
+  #preloader {
+    position: fixed; inset: 0; z-index: 9000;
+    background: var(--brown);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transition: opacity .8s ease, visibility .8s ease;
+  }
+  #preloader.hidden { opacity: 0; visibility: hidden; }
+
+  .preloader-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    color: var(--gold-light);
+    letter-spacing: .15em;
+    animation: fadeInUp .8s ease forwards;
+    opacity: 0;
+  }
+  .preloader-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem; color: var(--rose); letter-spacing: .4em;
+    margin-top: .5rem; text-transform: uppercase;
+    animation: fadeInUp .8s .3s ease forwards; opacity: 0;
+  }
+  .preloader-bar {
+    width: 180px; height: 2px; background: rgba(255,255,255,.15);
+    margin-top: 2.5rem; border-radius: 2px; overflow: hidden;
+  }
+  .preloader-bar-fill {
+    height: 100%; background: var(--gold);
+    animation: barFill 1.8s ease forwards;
+  }
+  @keyframes barFill { from { width: 0; } to { width: 100%; } }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── PARTICLES CANVAS ─── */
+  #particles-canvas {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    opacity: .45;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 500;
+    padding: 1rem 2.5rem;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(253,246,238,.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(201,169,110,.2);
+    transform: translateY(-100%);
+    animation: slideDown .7s 2.2s ease forwards;
+  }
+  @keyframes slideDown { to { transform: translateY(0); } }
+
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem; color: var(--brown);
+    text-decoration: none; letter-spacing: .05em;
+  }
+  .nav-logo span { color: var(--rose-deep); font-style: italic; }
+
+  .nav-links {
+    display: flex; gap: 2rem; list-style: none;
+    align-items: center;
+  }
+  .nav-links a {
+    font-size: .85rem; text-transform: uppercase; letter-spacing: .12em;
+    color: var(--brown-mid); text-decoration: none;
+    position: relative; transition: color .3s;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: -3px; left: 0; width: 0; height: 1.5px;
+    background: var(--rose-deep); transition: width .3s;
+  }
+  .nav-links a:hover { color: var(--rose-deep); }
+  .nav-links a:hover::after { width: 100%; }
+
+  /* Lang switcher */
+  .lang-switcher {
+    display: flex; gap: .5rem; align-items: center;
+  }
+  .lang-btn {
+    background: none; border: 1px solid transparent;
+    padding: .25rem .55rem; border-radius: 4px;
+    font-size: .78rem; font-weight: 500; letter-spacing: .08em;
+    color: var(--brown-mid); cursor: pointer;
+    transition: all .25s;
+  }
+  .lang-btn.active, .lang-btn:hover {
+    border-color: var(--gold); color: var(--brown);
+    background: rgba(201,169,110,.12);
+  }
+
+  /* Hamburger */
+  .hamburger {
+    display: none; flex-direction: column; gap: 5px;
+    background: none; border: none; cursor: pointer; padding: 4px;
+  }
+  .hamburger span {
+    display: block; width: 24px; height: 2px;
+    background: var(--brown); border-radius: 2px;
+    transition: all .3s;
+  }
+  .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .hamburger.open span:nth-child(2) { opacity: 0; }
+  .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  .mobile-menu {
+    display: none; position: fixed;
+    top: 64px; left: 0; right: 0;
+    background: rgba(253,246,238,.97);
+    backdrop-filter: blur(20px);
+    padding: 1.5rem 2rem 2rem;
+    flex-direction: column; gap: 1.2rem;
+    border-bottom: 1px solid rgba(201,169,110,.2);
+    z-index: 499;
+  }
+  .mobile-menu.open { display: flex; }
+  .mobile-menu a {
+    font-size: 1rem; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--brown); text-decoration: none; padding: .5rem 0;
+    border-bottom: 1px solid rgba(201,169,110,.2);
+  }
+
+  /* ─── HERO ─── */
+  #hero {
+    min-height: 100vh; position: relative;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; z-index: 1;
+  }
+
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 70% at 50% 30%, rgba(232,165,152,.22) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 60% at 85% 70%, rgba(201,169,110,.18) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 50% at 15% 60%, rgba(107,143,107,.12) 0%, transparent 60%),
+      linear-gradient(160deg, var(--cream) 0%, #f5e8d8 60%, var(--pink-soft) 100%);
+    z-index: -1;
+  }
+
+  /* floating blobs */
+  .blob {
+    position: absolute; border-radius: 50%;
+    filter: blur(60px); pointer-events: none; z-index: -1;
+    animation: blobFloat linear infinite;
+  }
+  .blob-1 { width: 520px; height: 520px; background: rgba(232,165,152,.25); top: -10%; left: -8%; animation-duration: 22s; }
+  .blob-2 { width: 380px; height: 380px; background: rgba(201,169,110,.2); bottom: 5%; right: -5%; animation-duration: 18s; animation-delay: -6s; }
+  .blob-3 { width: 280px; height: 280px; background: rgba(107,143,107,.18); top: 40%; right: 20%; animation-duration: 26s; animation-delay: -12s; }
+  @keyframes blobFloat {
+    0%, 100% { transform: translate(0,0) scale(1); }
+    33% { transform: translate(30px,-30px) scale(1.06); }
+    66% { transform: translate(-20px,20px) scale(.95); }
+  }
+
+  .hero-content {
+    text-align: center; position: relative; z-index: 2;
+    padding: 0 1.5rem;
+  }
+  .hero-eyebrow {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(.85rem, 2vw, 1rem); letter-spacing: .5em;
+    color: var(--rose-deep); text-transform: uppercase;
+    opacity: 0; animation: fadeInUp .8s 2.4s ease forwards;
+  }
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 8vw, 6.5rem);
+    line-height: 1.05; color: var(--brown);
+    margin: .6rem 0 .4rem;
+    opacity: 0; animation: fadeInUp .9s 2.6s ease forwards;
+  }
+  .hero-title em { color: var(--rose-deep); font-style: italic; display: block; }
+  .hero-subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+    color: var(--brown-mid); font-style: italic; letter-spacing: .05em;
+    opacity: 0; animation: fadeInUp .8s 2.8s ease forwards;
+  }
+
+  .hero-cta-group {
+    margin-top: 2.5rem; display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+    opacity: 0; animation: fadeInUp .8s 3s ease forwards;
+  }
+  .btn-primary {
+    padding: .9rem 2.2rem;
+    background: linear-gradient(135deg, var(--rose-deep), #b5534a);
+    color: #fff; font-size: .85rem; letter-spacing: .14em;
+    text-transform: uppercase; border: none; border-radius: 50px;
+    text-decoration: none; display: inline-block;
+    box-shadow: 0 8px 32px rgba(201,101,90,.35);
+    transition: transform .25s, box-shadow .25s;
+  }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 14px 40px rgba(201,101,90,.45); }
+  .btn-secondary {
+    padding: .9rem 2.2rem;
+    background: transparent;
+    color: var(--brown); font-size: .85rem; letter-spacing: .14em;
+    text-transform: uppercase;
+    border: 1.5px solid var(--gold); border-radius: 50px;
+    text-decoration: none; display: inline-block;
+    transition: background .25s, transform .25s;
+  }
+  .btn-secondary:hover { background: rgba(201,169,110,.12); transform: translateY(-3px); }
+
+  /* floating petals */
+  .petal {
+    position: absolute; pointer-events: none; opacity: .55;
+    animation: petalFall linear infinite;
+    font-size: 1.4rem;
+  }
+  @keyframes petalFall {
+    0% { transform: translateY(-60px) rotate(0deg); opacity: 0; }
+    10% { opacity: .55; }
+    90% { opacity: .55; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* scroll indicator */
+  .scroll-indicator {
+    position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: .5rem;
+    opacity: 0; animation: fadeInUp .8s 3.2s ease forwards;
+  }
+  .scroll-indicator span {
+    font-size: .7rem; letter-spacing: .3em; text-transform: uppercase;
+    color: var(--text-light);
+  }
+  .scroll-line {
+    width: 1.5px; height: 40px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollPulse 1.5s ease-in-out infinite;
+  }
+  @keyframes scrollPulse { 0%,100%{opacity:.3;transform:scaleY(1)} 50%{opacity:1;transform:scaleY(1.2)} }
+
+  /* ─── SECTIONS COMMON ─── */
+  section {
+    position: relative; z-index: 1;
+    padding: clamp(5rem, 10vw, 8rem) clamp(1.5rem, 5vw, 4rem);
+    max-width: 1280px; margin: 0 auto;
+  }
+
+  .section-tag {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: .85rem; letter-spacing: .5em; text-transform: uppercase;
+    color: var(--rose-deep);
+    display: flex; align-items: center; gap: .75rem; margin-bottom: 1rem;
+  }
+  .section-tag::before, .section-tag::after {
+    content: ''; flex: 1; max-width: 40px; height: 1px; background: var(--rose);
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    color: var(--brown); line-height: 1.2;
+    margin-bottom: 1.2rem;
+  }
+  .section-title em { font-style: italic; color: var(--rose-deep); }
+  .section-lead {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1rem, 2vw, 1.2rem); color: var(--text-light);
+    max-width: 600px; line-height: 1.8;
+  }
+
+  /* reveal on scroll */
+  .reveal {
+    opacity: 0; transform: translateY(40px);
+    transition: opacity .7s ease, transform .7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: .1s; }
+  .reveal-delay-2 { transition-delay: .2s; }
+  .reveal-delay-3 { transition-delay: .3s; }
+  .reveal-delay-4 { transition-delay: .4s; }
+  .reveal-delay-5 { transition-delay: .5s; }
+
+  /* ─── INTRO / ABOUT ─── */
+  #intro {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center;
+  }
+  .intro-visual {
+    position: relative;
+  }
+  .intro-visual-box {
+    background: linear-gradient(135deg, var(--pink-soft), var(--gold-light));
+    border-radius: 2rem 2rem 6rem 2rem;
+    aspect-ratio: 4/5; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 8rem;
+    box-shadow: 0 30px 80px var(--shadow);
+    position: relative;
+  }
+  .intro-visual-box::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, transparent 50%, rgba(201,169,110,.2));
+  }
+  .intro-badge {
+    position: absolute; bottom: -1.5rem; right: -1.5rem;
+    background: var(--brown); color: var(--gold-light);
+    border-radius: 50%; width: 120px; height: 120px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: .7rem; letter-spacing: .15em; text-transform: uppercase;
+    text-align: center; padding: .5rem;
+    box-shadow: 0 8px 30px var(--shadow);
+    animation: rotateSlow 20s linear infinite;
+  }
+  .intro-badge strong { font-size: 1.8rem; line-height: 1; font-family: 'Playfair Display', serif; }
+  @keyframes rotateSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  .intro-text h2 { margin-bottom: 1.5rem; }
+  .intro-text p { margin-bottom: 1rem; color: var(--text-light); line-height: 1.8; }
+
+  .stats-row {
+    display: flex; gap: 2.5rem; margin-top: 2.5rem; flex-wrap: wrap;
+  }
+  .stat-item { text-align: left; }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem; color: var(--rose-deep); line-height: 1;
+  }
+  .stat-label { font-size: .78rem; letter-spacing: .15em; text-transform: uppercase; color: var(--text-light); margin-top: .3rem; }
+
+  /* ─── ADVANTAGES ─── */
+  #advantages { max-width: 1280px; }
+  .adv-header { text-align: center; margin-bottom: 4rem; }
+  .adv-header .section-tag { justify-content: center; }
+
+  .adv-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 2rem;
+  }
+  .adv-card {
+    background: white; border-radius: 1.5rem; padding: 2.5rem 2rem;
+    border: 1px solid rgba(201,169,110,.15);
+    box-shadow: 0 4px 24px rgba(74,44,42,.06);
+    transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s;
+    position: relative; overflow: hidden;
+  }
+  .adv-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--rose), var(--gold));
+    transform: scaleX(0); transform-origin: left;
+    transition: transform .4s ease;
+  }
+  .adv-card:hover { transform: translateY(-8px); box-shadow: 0 20px 60px rgba(74,44,42,.14); }
+  .adv-card:hover::before { transform: scaleX(1); }
+
+  .adv-icon {
+    font-size: 2.8rem; margin-bottom: 1.2rem; display: block;
+    filter: drop-shadow(0 4px 8px rgba(232,165,152,.4));
+  }
+  .adv-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem; color: var(--brown); margin-bottom: .7rem;
+  }
+  .adv-card p { font-size: .9rem; color: var(--text-light); line-height: 1.7; }
+
+  /* ─── SERVICES ─── */
+  #services { background: linear-gradient(135deg, var(--brown) 0%, #3a201e 100%); border-radius: 3rem; padding: clamp(4rem,8vw,7rem) clamp(1.5rem,5vw,4rem); max-width: 1280px; }
+  #services .section-tag { color: var(--gold-light); }
+  #services .section-tag::before, #services .section-tag::after { background: rgba(201,169,110,.3); }
+  #services .section-title { color: var(--gold-light); }
+  #services .section-lead { color: rgba(255,255,255,.6); }
+  #services-wrap { max-width: 1280px; margin: 0 auto; padding: 0 clamp(1.5rem,5vw,4rem); }
+
+  .services-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem; margin-top: 3.5rem;
+  }
+  .service-card {
+    background: rgba(255,255,255,.06); border: 1px solid rgba(201,169,110,.25);
+    border-radius: 1.5rem; padding: 2rem 1.5rem; text-align: center;
+    transition: all .35s;
+    position: relative; overflow: hidden;
+    cursor: default;
+  }
+  .service-card::after {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(circle at 50% 0%, rgba(201,169,110,.15), transparent 70%);
+    opacity: 0; transition: opacity .35s;
+  }
+  .service-card:hover { background: rgba(255,255,255,.1); transform: translateY(-6px); }
+  .service-card:hover::after { opacity: 1; }
+  .service-icon { font-size: 2.5rem; display: block; margin-bottom: 1rem; }
+  .service-card h3 { font-family: 'Playfair Display', serif; color: var(--gold-light); font-size: 1.05rem; margin-bottom: .5rem; }
+  .service-card p { font-size: .82rem; color: rgba(255,255,255,.55); line-height: 1.6; }
+
+  /* ─── ASSORTMENT ─── */
+  #assortment { max-width: 1280px; }
+  .assort-header { text-align: center; margin-bottom: 4rem; }
+  .assort-header .section-tag { justify-content: center; }
+
+  .assort-filter {
+    display: flex; gap: .75rem; justify-content: center; flex-wrap: wrap;
+    margin-bottom: 3rem;
+  }
+  .filter-btn {
+    padding: .55rem 1.4rem; border-radius: 50px;
+    font-size: .8rem; letter-spacing: .1em; text-transform: uppercase;
+    border: 1.5px solid rgba(201,169,110,.4); background: transparent;
+    color: var(--brown-mid); cursor: pointer; transition: all .25s;
+  }
+  .filter-btn.active, .filter-btn:hover {
+    background: var(--rose-deep); color: #fff; border-color: var(--rose-deep);
+  }
+
+  .assort-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 2rem;
+  }
+  .assort-card {
+    background: white; border-radius: 1.5rem; overflow: hidden;
+    border: 1px solid rgba(201,169,110,.15);
+    box-shadow: 0 4px 20px rgba(74,44,42,.07);
+    transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s;
+  }
+  .assort-card:hover { transform: translateY(-8px) scale(1.01); box-shadow: 0 24px 60px rgba(74,44,42,.16); }
+
+  .assort-img {
+    height: 160px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 5rem;
+    position: relative; overflow: hidden;
+  }
+  .assort-img::after {
+    content: ''; position: absolute; inset: 0;
+    background: inherit; filter: blur(30px) saturate(1.5);
+    opacity: .4; z-index: 0;
+  }
+  .assort-img span { position: relative; z-index: 1; }
+
+  .assort-body { padding: 1.4rem; }
+  .assort-body h3 { font-family: 'Playfair Display', serif; font-size: 1.05rem; color: var(--brown); margin-bottom: .4rem; }
+  .assort-body p { font-size: .82rem; color: var(--text-light); line-height: 1.6; }
+  .assort-tag-label {
+    display: inline-block; margin-top: .8rem;
+    padding: .25rem .75rem; background: var(--pink-soft); border-radius: 50px;
+    font-size: .72rem; color: var(--rose-deep); letter-spacing: .08em;
+  }
+
+  /* gradient backgrounds for cards */
+  .bg-pink { background: linear-gradient(135deg, #fde8e3, #f9d0c7); }
+  .bg-gold { background: linear-gradient(135deg, #fdf0d5, #f5dca0); }
+  .bg-green { background: linear-gradient(135deg, #e3f0e3, #c8dfc8); }
+  .bg-lavender { background: linear-gradient(135deg, #ede3f5, #d9c8e8); }
+  .bg-peach { background: linear-gradient(135deg, #fde8d5, #f5c8a8); }
+  .bg-blue { background: linear-gradient(135deg, #e3edf5, #c8d8e8); }
+
+  /* ─── MAP ─── */
+  #contact-section { max-width: 1280px; }
+  .contact-inner {
+    display: grid; grid-template-columns: 1fr 1.4fr; gap: 4rem; align-items: start;
+  }
+  .contact-info h2 { margin-bottom: 1.5rem; }
+  .contact-detail {
+    display: flex; align-items: flex-start; gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .contact-detail-icon {
+    width: 44px; height: 44px; background: var(--pink-soft);
+    border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; flex-shrink: 0;
+  }
+  .contact-detail-text strong { display: block; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--text-light); margin-bottom: .25rem; }
+  .contact-detail-text span { color: var(--brown); font-size: .95rem; }
+
+  .map-wrapper {
+    border-radius: 2rem; overflow: hidden;
+    box-shadow: 0 20px 60px var(--shadow);
+    border: 1px solid rgba(201,169,110,.2);
+    height: 420px;
+  }
+  .map-wrapper iframe { width: 100%; height: 100%; border: none; display: block; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: var(--brown); color: rgba(255,255,255,.6);
+    text-align: center; padding: 2.5rem 2rem;
+    font-size: .82rem; letter-spacing: .08em;
+  }
+  footer strong { color: var(--gold-light); }
+
+  /* ─── DIVIDER ─── */
+  .divider {
+    width: 80px; height: 2px; margin: 0 auto 0;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 900px) {
+    #intro { grid-template-columns: 1fr; gap: 3rem; }
+    .intro-visual { order: -1; max-width: 380px; margin: 0 auto; }
+    .contact-inner { grid-template-columns: 1fr; }
+    nav .nav-links { display: none; }
+    .hamburger { display: flex; }
+  }
+  @media (max-width: 600px) {
+    .hero-cta-group { flex-direction: column; align-items: center; }
+    #services { border-radius: 2rem; }
+    .assort-grid { grid-template-columns: 1fr 1fr; }
+    .map-wrapper { height: 280px; }
+    #cursor, #cursor-ring { display: none; }
+    body { cursor: auto; }
+  }
+  @media (max-width: 400px) {
+    .assort-grid { grid-template-columns: 1fr; }
+  }
+
+  /* sections full-width backgrounds */
+  .section-full {
+    width: 100%; padding: clamp(5rem,10vw,8rem) 0;
+  }
+  .section-inner { max-width: 1280px; margin: 0 auto; padding: 0 clamp(1.5rem,5vw,4rem); }
+
+  /* Opening animation stagger for cards */
+  @keyframes cardPop {
+    0% { opacity: 0; transform: translateY(30px) scale(.96); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Marquee strip */
+  .marquee-section {
+    overflow: hidden; background: var(--rose-deep);
+    padding: .85rem 0; margin: 0;
+  }
+  .marquee-track {
+    display: flex; gap: 3rem; white-space: nowrap;
+    animation: marqueeScroll 25s linear infinite;
+  }
+  .marquee-item {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem; color: rgba(255,255,255,.85);
+    letter-spacing: .15em; flex-shrink: 0;
+  }
+  .marquee-item::after { content: ' ✦'; color: rgba(255,255,255,.4); margin-left: 3rem; }
+  @keyframes marqueeScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+</style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- Preloader -->
+<div id="preloader">
+  <div class="preloader-logo" data-i18n="brand">Ovocná Cukrárna</div>
+  <div class="preloader-sub" data-i18n="brand-sub">Hana Rašínová · Praha 6</div>
+  <div class="preloader-bar"><div class="preloader-bar-fill"></div></div>
+</div>
+
+<!-- Particles -->
+<canvas id="particles-canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#hero"><span>Ovocná</span> Cukrárna Hana</a>
+  <ul class="nav-links" id="nav-links">
+    <li><a href="#intro" data-i18n="nav-about">O nás</a></li>
+    <li><a href="#advantages" data-i18n="nav-adv">Výhody</a></li>
+    <li><a href="#services" data-i18n="nav-services">Služby</a></li>
+    <li><a href="#assortment" data-i18n="nav-assort">Sortiment</a></li>
+    <li><a href="#contact-section" data-i18n="nav-contact">Kontakt</a></li>
+  </ul>
+  <div class="lang-switcher">
+    <button class="lang-btn active" onclick="setLang('cs')">CS</button>
+    <button class="lang-btn" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" onclick="setLang('de')">DE</button>
+    <button class="lang-btn" onclick="setLang('ru')">RU</button>
+  </div>
+  <button class="hamburger" id="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="mobile-menu" id="mobile-menu">
+  <a href="#intro" onclick="toggleMenu()" data-i18n="nav-about">O nás</a>
+  <a href="#advantages" onclick="toggleMenu()" data-i18n="nav-adv">Výhody</a>
+  <a href="#services" onclick="toggleMenu()" data-i18n="nav-services">Služby</a>
+  <a href="#assortment" onclick="toggleMenu()" data-i18n="nav-assort">Sortiment</a>
+  <a href="#contact-section" onclick="toggleMenu()" data-i18n="nav-contact">Kontakt</a>
+  <div class="lang-switcher" style="margin-top:.5rem">
+    <button class="lang-btn active" onclick="setLang('cs')">CS</button>
+    <button class="lang-btn" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" onclick="setLang('de')">DE</button>
+    <button class="lang-btn" onclick="setLang('ru')">RU</button>
+  </div>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+  <!-- Petals -->
+  <div id="petals"></div>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow" data-i18n="hero-eyebrow">Rodinná cukrárna · Praha 6 · od 1993</div>
+    <h1 class="hero-title">
+      <span data-i18n="hero-title-1">Sladké okamžiky</span>
+      <em data-i18n="hero-title-2">plné lásky</em>
+    </h1>
+    <p class="hero-subtitle" data-i18n="hero-subtitle">Domácí dorty, zákusky & ovocné speciality</p>
+    <div class="hero-cta-group">
+      <a href="#assortment" class="btn-primary" data-i18n="hero-cta1">Prohlédnout sortiment</a>
+      <a href="#contact-section" class="btn-secondary" data-i18n="hero-cta2">Najít nás</a>
+    </div>
+  </div>
+
+  <div class="scroll-indicator">
+    <span data-i18n="scroll">Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track" id="marquee-track"></div>
+</div>
+
+<!-- INTRO -->
+<div class="section-full">
+<div class="section-inner">
+<section id="intro">
+  <div class="intro-visual reveal">
+    <div class="intro-visual-box">
+      <span style="z-index:1;position:relative">🍰</span>
+    </div>
+    <div class="intro-badge">
+      <strong>30+</strong>
+      <span data-i18n="badge-years">let<br>tradice</span>
+    </div>
+  </div>
+
+  <div class="intro-text">
+    <div class="section-tag reveal"><span data-i18n="intro-tag">Náš příběh</span></div>
+    <h2 class="section-title reveal reveal-delay-1">
+      <span data-i18n="intro-title-1">Tradice chuti</span><br>
+      <em data-i18n="intro-title-2">od srdce k srdci</em>
+    </h2>
+    <p class="reveal reveal-delay-2" data-i18n="intro-p1">Ovocná cukrárna Hany Rašínové je rodinný podnik s dlouholetou tradicí v srdci Prahy 6 – Bubenče. Naše recepty jsou předávány z generace na generaci a každý výrobek připravujeme s láskou a péčí.</p>
+    <p class="reveal reveal-delay-3" data-i18n="intro-p2">Specializujeme se na dorty vlastní výroby, čerstvé zákusky, ovocné speciality a domácí pečivo. Kvalita surovin a tradiční postupy jsou základem naší práce.</p>
+    <div class="stats-row reveal reveal-delay-4">
+      <div class="stat-item">
+        <div class="stat-num">30+</div>
+        <div class="stat-label" data-i18n="stat-years">Let tradice</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">100%</div>
+        <div class="stat-label" data-i18n="stat-homemade">Vlastní výroba</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">♥</div>
+        <div class="stat-label" data-i18n="stat-love">S láskou</div>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+</div>
+
+<!-- ADVANTAGES -->
+<div class="section-full" style="background: var(--pink-soft);">
+<div class="section-inner">
+<section id="advantages">
+  <div class="adv-header">
+    <div class="section-tag reveal"><span data-i18n="adv-tag">Proč si nás vybrat</span></div>
+    <h2 class="section-title reveal reveal-delay-1" data-i18n="adv-title">Naše <em>výhody</em></h2>
+    <p class="section-lead reveal reveal-delay-2" style="margin:0 auto" data-i18n="adv-lead">Každý detail je pro nás důležitý. Přijďte se přesvědčit sami.</p>
+  </div>
+  <div class="adv-grid">
+    <div class="adv-card reveal reveal-delay-1">
+      <span class="adv-icon">🌿</span>
+      <h3 data-i18n="adv1-title">Čerstvé suroviny</h3>
+      <p data-i18n="adv1-desc">Používáme pouze čerstvé, lokálně sourced suroviny bez umělých přísad. Sezónní ovoce přímo z českých zahrad.</p>
+    </div>
+    <div class="adv-card reveal reveal-delay-2">
+      <span class="adv-icon">👐</span>
+      <h3 data-i18n="adv2-title">Ruční výroba</h3>
+      <p data-i18n="adv2-desc">Každý dort, každý zákusek je vyroben ručně s individuální péčí. Žádná průmyslová výroba – pouze řemeslná tradice.</p>
+    </div>
+    <div class="adv-card reveal reveal-delay-3">
+      <span class="adv-icon">🎂</span>
+      <h3 data-i18n="adv3-title">Dorty na míru</h3>
+      <p data-i18n="adv3-desc">Vytvoříme dort přesně podle vašich přání – nar. dorty, svatební, firemní. Konzultace zdarma a realizace na míru.</p>
+    </div>
+    <div class="adv-card reveal reveal-delay-4">
+      <span class="adv-icon">🏆</span>
+      <h3 data-i18n="adv4-title">30+ let tradice</h3>
+      <p data-i18n="adv4-desc">Více než tři dekády zkušeností zaručují, že každý výrobek splní ta nejvyšší očekávání vašich chutí.</p>
+    </div>
+    <div class="adv-card reveal reveal-delay-5">
+      <span class="adv-icon">📦</span>
+      <h3 data-i18n="adv5-title">Příprava na objednávku</h3>
+      <p data-i18n="adv5-desc">Vše připravujeme na objednávku, aby bylo zaručeno maximální čerstvost při předání každý den.</p>
+    </div>
+    <div class="adv-card reveal reveal-delay-1">
+      <span class="adv-icon">💝</span>
+      <h3 data-i18n="adv6-title">Rodinná atmosféra</h3>
+      <p data-i18n="adv6-desc">Milá, přátelská obsluha a domácí atmosféra – u nás se vždy cítíte jako doma, ne jen jako zákazník.</p>
+    </div>
+  </div>
+</section>
+</div>
+</div>
+
+<!-- SERVICES -->
+<div class="section-full" style="padding: clamp(4rem,8vw,7rem) clamp(1.5rem,3vw,3rem);">
+<div style="max-width:1280px;margin:0 auto">
+<section id="services">
+  <div class="section-tag reveal"><span data-i18n="srv-tag">Co nabízíme</span></div>
+  <h2 class="section-title reveal reveal-delay-1" data-i18n="srv-title">Naše <em>služby</em></h2>
+  <p class="section-lead reveal reveal-delay-2" data-i18n="srv-lead">Od dortů na objednávku po každodenní čerstvé dobroty – máme vše, co vaše chuť požaduje.</p>
+  <div class="services-grid">
+    <div class="service-card reveal reveal-delay-1">
+      <span class="service-icon">🎂</span>
+      <h3 data-i18n="srv1-title">Dorty na objednávku</h3>
+      <p data-i18n="srv1-desc">Narozeninové, svatební, firemní – každý dort je originál.</p>
+    </div>
+    <div class="service-card reveal reveal-delay-2">
+      <span class="service-icon">🍮</span>
+      <h3 data-i18n="srv2-title">Denní zákusky</h3>
+      <p data-i18n="srv2-desc">Čerstvé řezy, větrníky, éclairs a další pochoutky každý den.</p>
+    </div>
+    <div class="service-card reveal reveal-delay-3">
+      <span class="service-icon">🍓</span>
+      <h3 data-i18n="srv3-title">Ovocné speciality</h3>
+      <p data-i18n="srv3-desc">Sezónní ovoce v nejkrásnějším podání – ovocné dorty a dezerty.</p>
+    </div>
+    <div class="service-card reveal reveal-delay-4">
+      <span class="service-icon">🥐</span>
+      <h3 data-i18n="srv4-title">Domácí pečivo</h3>
+      <p data-i18n="srv4-desc">Čerstvé buchty, koláče, štrúdl a tradiční české pečivo.</p>
+    </div>
+    <div class="service-card reveal reveal-delay-5">
+      <span class="service-icon">🎁</span>
+      <h3 data-i18n="srv5-title">Dárkové balení</h3>
+      <p data-i18n="srv5-desc">Krásně zabalené dárky z cukrárny pro vaše blízké i partnery.</p>
+    </div>
+    <div class="service-card reveal reveal-delay-1">
+      <span class="service-icon">☕</span>
+      <h3 data-i18n="srv6-title">Posezení & káva</h3>
+      <p data-i18n="srv6-desc">Příjemné posezení s výbornou kávou a čerstvým moučníkem.</p>
+    </div>
+  </div>
+</section>
+</div>
+</div>
+
+<!-- ASSORTMENT -->
+<div class="section-full">
+<div class="section-inner">
+<section id="assortment">
+  <div class="assort-header">
+    <div class="section-tag reveal"><span data-i18n="assort-tag">Naše nabídka</span></div>
+    <h2 class="section-title reveal reveal-delay-1" data-i18n="assort-title">Výběr ze <em>sortimentu</em></h2>
+    <p class="section-lead reveal reveal-delay-2" style="margin:0 auto" data-i18n="assort-lead">Každý den připravujeme čerstvé speciality, které potěší vaše chuťové buňky.</p>
+  </div>
+
+  <div class="assort-filter reveal reveal-delay-3">
+    <button class="filter-btn active" onclick="filterCards('all')" data-i18n="filter-all">Vše</button>
+    <button class="filter-btn" onclick="filterCards('dorty')" data-i18n="filter-cakes">Dorty</button>
+    <button class="filter-btn" onclick="filterCards('zakusky')" data-i18n="filter-pastry">Zákusky</button>
+    <button class="filter-btn" onclick="filterCards('ovoce')" data-i18n="filter-fruit">Ovoce</button>
+    <button class="filter-btn" onclick="filterCards('pečivo')" data-i18n="filter-baked">Pečivo</button>
+  </div>
+
+  <div class="assort-grid" id="assort-grid">
+    <div class="assort-card reveal reveal-delay-1" data-cat="dorty">
+      <div class="assort-img bg-pink"><span>🍰</span></div>
+      <div class="assort-body">
+        <h3 data-i18n="ac1-title">Ovocný dort</h3>
+        <p data-i18n="ac1-desc">Lehký biskuitový základ se šlehačkou a čerstvým sezónním ovocem.</p>
+        <span class="assort-tag-label" data-i18n="ac1-tag">Dorty</span>
+      </div>
+    </div>
+    <div class="assort-card reveal reveal-delay-2" data-cat="zakusky">
+      <div class="assort-img bg-gold"><span>🍮</span></div>
+      <div class="assort-body">
+        <h3 data-i18n="ac2-title">Větrník</h3>
+        <p data-i18n="ac2-desc">Klasický větrník s vanilkovým krémem a čokoládovou polevou.</p>
+        <span class="assort-tag-label" data-i18n="ac2-tag">Zákusky</span>
+      </div>
+    </div>
+    <div class="assort-card reveal reveal-delay-3" data-cat="dorty">
+      <div class="assort-img bg-lavender"><span>🎂</span></div>
+      <div class="assort-body">
+        <h3 data-i18n="ac3-title">Narozeninový dort</h3>
+        <p data-i18n="ac3-desc">Personalizovaný dort dle přání – tvar, nápis, dekorace na míru.</p>
+        <span class="assort-tag-label" data-i18n="ac3-tag">Dorty</span>
+      </div>
+    </div>
+    <div class="assort-card reveal reveal-delay-4" data-cat="ovoce">
+      <div class="assort-img bg-green"><span>🍓</span></div>
+      <div class="assort-body">
+        <h3 data-i18n="ac4-title">Ovocný košíček</h3>
+        <p data-i18n="ac4-desc">Křehký košíček s čerstvým ovocem a vanilkovým custard krémem.</p>
+        <span class="assort-tag-label" data-i18n="ac4-tag">Ovoce</span>
+      </div>
+    </div>
+    <div class="assort-card reveal reveal-delay-5" data-cat="pečivo">
+      <div class="assort-img bg-peach"><span>🥐</span></div>
+      <div class="assort-body">
+        <h3 data-i18n="ac5-title">Domácí štrúdl</h3>
+        <p data-i18n="ac5-desc">Tradiční jablečný štrúdl z listového těsta s rozinkami a skořicí.</p>
+        <span class="assort-tag-label" data-i18n="ac5-tag">Pečivo</span>
+      </div>
+    </div>
+    <div class="assort-card reveal reveal-delay-1" data-cat="zakusky">
+      <div class="assort-img bg-blue"><span>🧁</span></div>
+      <div class="assort-body">
+        <h3 data-i18n="ac6-title">Čokoládový řez</h3>
+        <p data-i18n="ac6-desc">Bohatý čokoládový dortík s ganache a ozdobnou polevou.</p>
+        <span class="assort-tag-label" data-i18n="ac6-tag">Zákusky</span>
+      </div>
+    </div>
+    <div class="assort-card reveal reveal-delay-2" data-cat="dorty">
+      <div class="assort-img bg-pink"><span>💒</span></div>
+      <div class="assort-body">
+        <h3 data-i18n="ac7-title">Svatební dort</h3>
+        <p data-i18n="ac7-desc">Elegantní vícepatrové dorty pro váš nezapomenutelný den.</p>
+        <span class="assort-tag-label" data-i18n="ac7-tag">Dorty</span>
+      </div>
+    </div>
+    <div class="assort-card reveal reveal-delay-3" data-cat="pečivo">
+      <div class="assort-img bg-gold"><span>🍪</span></div>
+      <div class="assort-body">
+        <h3 data-i18n="ac8-title">Domácí koláče</h3>
+        <p data-i18n="ac8-desc">Tvarohové, povidlové i ovocné koláče dle babičiných receptů.</p>
+        <span class="assort-tag-label" data-i18n="ac8-tag">Pečivo</span>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+</div>
+
+<!-- CONTACT + MAP -->
+<div class="section-full" style="background: linear-gradient(160deg, var(--pink-soft) 0%, var(--cream) 100%);">
+<div class="section-inner">
+<section id="contact-section">
+  <div class="contact-inner">
+    <div class="contact-info">
+      <div class="section-tag reveal"><span data-i18n="contact-tag">Kde nás najdete</span></div>
+      <h2 class="section-title reveal reveal-delay-1" data-i18n="contact-title">Navštivte <em>nás</em></h2>
+      <div class="contact-detail reveal reveal-delay-2">
+        <div class="contact-detail-icon">📍</div>
+        <div class="contact-detail-text">
+          <strong data-i18n="contact-addr-label">Adresa</strong>
+          <span>Terronská 15/582, 160 00 Praha 6-Bubeneč</span>
+        </div>
+      </div>
+      <div class="contact-detail reveal reveal-delay-3">
+        <div class="contact-detail-icon">✉️</div>
+        <div class="contact-detail-text">
+          <strong data-i18n="contact-email-label">E-mail</strong>
+          <span>hanka.rasinova@seznam.cz</span>
+        </div>
+      </div>
+      <div class="contact-detail reveal reveal-delay-4">
+        <div class="contact-detail-icon">🕐</div>
+        <div class="contact-detail-text">
+          <strong data-i18n="contact-hours-label">Otevírací doba</strong>
+          <span data-i18n="contact-hours">Po–Pá: 8:00–18:00 | So: 9:00–14:00</span>
+        </div>
+      </div>
+      <div class="contact-detail reveal reveal-delay-5">
+        <div class="contact-detail-icon">🚇</div>
+        <div class="contact-detail-text">
+          <strong data-i18n="contact-transport-label">Doprava</strong>
+          <span data-i18n="contact-transport">Tram: Terronská | Bus: Terronská</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="reveal reveal-delay-2">
+      <div class="map-wrapper">
+        <iframe
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2559.5!2d14.3985329!3d50.1026973!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x4173137ef6d5c33b%3A0x65f8a3678000a74e!2sOvocn%C3%A1+Cukr%C3%A1rna+Hana+Ra%C5%A1%C3%ADnov%C3%A1!5e0!3m2!1scs!2scz!4v1"
+          allowfullscreen="" loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          title="Ovocná Cukrárna Hana Rašínová – mapa">
+        </iframe>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2025 <strong>Ovocná Cukrárna Hana Rašínová</strong> · Terronská 15/582, Praha 6 · hanka.rasinova@seznam.cz</p>
+  <p style="margin-top:.5rem;opacity:.5;font-size:.75rem" data-i18n="footer-love">Vyrobeno s láskou v Praze 🍰</p>
+</footer>
+
+<script>
+// ─── TRANSLATIONS ───────────────────────────────────────────────
+const i18n = {
+  cs: {
+    'brand': 'Ovocná Cukrárna',
+    'brand-sub': 'Hana Rašínová · Praha 6',
+    'nav-about': 'O nás', 'nav-adv': 'Výhody', 'nav-services': 'Služby',
+    'nav-assort': 'Sortiment', 'nav-contact': 'Kontakt',
+    'hero-eyebrow': 'Rodinná cukrárna · Praha 6 · od 1993',
+    'hero-title-1': 'Sladké okamžiky', 'hero-title-2': 'plné lásky',
+    'hero-subtitle': 'Domácí dorty, zákusky & ovocné speciality',
+    'hero-cta1': 'Prohlédnout sortiment', 'hero-cta2': 'Najít nás',
+    'scroll': 'Scroll',
+    'badge-years': 'let<br>tradice',
+    'intro-tag': 'Náš příběh',
+    'intro-title-1': 'Tradice chuti', 'intro-title-2': 'od srdce k srdci',
+    'intro-p1': 'Ovocná cukrárna Hany Rašínové je rodinný podnik s dlouholetou tradicí v srdci Prahy 6 – Bubenče. Naše recepty jsou předávány z generace na generaci a každý výrobek připravujeme s láskou a péčí.',
+    'intro-p2': 'Specializujeme se na dorty vlastní výroby, čerstvé zákusky, ovocné speciality a domácí pečivo. Kvalita surovin a tradiční postupy jsou základem naší práce.',
+    'stat-years': 'Let tradice', 'stat-homemade': 'Vlastní výroba', 'stat-love': 'S láskou',
+    'adv-tag': 'Proč si nás vybrat', 'adv-title': 'Naše výhody',
+    'adv-lead': 'Každý detail je pro nás důležitý. Přijďte se přesvědčit sami.',
+    'adv1-title': 'Čerstvé suroviny', 'adv1-desc': 'Používáme pouze čerstvé, lokálně sourced suroviny bez umělých přísad. Sezónní ovoce přímo z českých zahrad.',
+    'adv2-title': 'Ruční výroba', 'adv2-desc': 'Každý dort, každý zákusek je vyroben ručně s individuální péčí. Žádná průmyslová výroba – pouze řemeslná tradice.',
+    'adv3-title': 'Dorty na míru', 'adv3-desc': 'Vytvoříme dort přesně podle vašich přání – nar. dorty, svatební, firemní. Konzultace zdarma.',
+    'adv4-title': '30+ let tradice', 'adv4-desc': 'Více než tři dekády zkušeností zaručují, že každý výrobek splní ta nejvyšší očekávání.',
+    'adv5-title': 'Příprava na objednávku', 'adv5-desc': 'Vše připravujeme na objednávku, aby bylo zaručeno maximální čerstvost při předání každý den.',
+    'adv6-title': 'Rodinná atmosféra', 'adv6-desc': 'Milá, přátelská obsluha a domácí atmosféra – u nás se vždy cítíte jako doma.',
+    'srv-tag': 'Co nabízíme', 'srv-title': 'Naše služby',
+    'srv-lead': 'Od dortů na objednávku po každodenní čerstvé dobroty – máme vše, co vaše chuť požaduje.',
+    'srv1-title': 'Dorty na objednávku', 'srv1-desc': 'Narozeninové, svatební, firemní – každý dort je originál.',
+    'srv2-title': 'Denní zákusky', 'srv2-desc': 'Čerstvé řezy, větrníky, éclairs a další pochoutky každý den.',
+    'srv3-title': 'Ovocné speciality', 'srv3-desc': 'Sezónní ovoce v nejkrásnějším podání – ovocné dorty a dezerty.',
+    'srv4-title': 'Domácí pečivo', 'srv4-desc': 'Čerstvé buchty, koláče, štrúdl a tradiční české pečivo.',
+    'srv5-title': 'Dárkové balení', 'srv5-desc': 'Krásně zabalené dárky z cukrárny pro vaše blízké i partnery.',
+    'srv6-title': 'Posezení & káva', 'srv6-desc': 'Příjemné posezení s výbornou kávou a čerstvým moučníkem.',
+    'assort-tag': 'Naše nabídka', 'assort-title': 'Výběr ze sortimentu',
+    'assort-lead': 'Každý den připravujeme čerstvé speciality, které potěší vaše chuťové buňky.',
+    'filter-all': 'Vše', 'filter-cakes': 'Dorty', 'filter-pastry': 'Zákusky', 'filter-fruit': 'Ovoce', 'filter-baked': 'Pečivo',
+    'ac1-title': 'Ovocný dort', 'ac1-desc': 'Lehký biskuitový základ se šlehačkou a čerstvým sezónním ovocem.', 'ac1-tag': 'Dorty',
+    'ac2-title': 'Větrník', 'ac2-desc': 'Klasický větrník s vanilkovým krémem a čokoládovou polevou.', 'ac2-tag': 'Zákusky',
+    'ac3-title': 'Narozeninový dort', 'ac3-desc': 'Personalizovaný dort dle přání – tvar, nápis, dekorace na míru.', 'ac3-tag': 'Dorty',
+    'ac4-title': 'Ovocný košíček', 'ac4-desc': 'Křehký košíček s čerstvým ovocem a vanilkovým custard krémem.', 'ac4-tag': 'Ovoce',
+    'ac5-title': 'Domácí štrúdl', 'ac5-desc': 'Tradiční jablečný štrúdl z listového těsta s rozinkami a skořicí.', 'ac5-tag': 'Pečivo',
+    'ac6-title': 'Čokoládový řez', 'ac6-desc': 'Bohatý čokoládový dortík s ganache a ozdobnou polevou.', 'ac6-tag': 'Zákusky',
+    'ac7-title': 'Svatební dort', 'ac7-desc': 'Elegantní vícepatrové dorty pro váš nezapomenutelný den.', 'ac7-tag': 'Dorty',
+    'ac8-title': 'Domácí koláče', 'ac8-desc': 'Tvarohové, povidlové i ovocné koláče dle babičiných receptů.', 'ac8-tag': 'Pečivo',
+    'contact-tag': 'Kde nás najdete', 'contact-title': 'Navštivte nás',
+    'contact-addr-label': 'Adresa', 'contact-email-label': 'E-mail',
+    'contact-hours-label': 'Otevírací doba', 'contact-hours': 'Po–Pá: 8:00–18:00 | So: 9:00–14:00',
+    'contact-transport-label': 'Doprava', 'contact-transport': 'Tram: Terronská | Bus: Terronská',
+    'footer-love': 'Vyrobeno s láskou v Praze 🍰',
+    'marquee': ['Domácí dorty', 'Čerstvé zákusky', 'Ovocné speciality', 'Praha 6 – Bubeneč', 'Rodinná tradice od 1993', 'Dorty na objednávku']
+  },
+  en: {
+    'brand': 'Fruit Confectionery',
+    'brand-sub': 'Hana Rašínová · Prague 6',
+    'nav-about': 'About', 'nav-adv': 'Benefits', 'nav-services': 'Services',
+    'nav-assort': 'Menu', 'nav-contact': 'Contact',
+    'hero-eyebrow': 'Family Confectionery · Prague 6 · since 1993',
+    'hero-title-1': 'Sweet Moments', 'hero-title-2': 'full of love',
+    'hero-subtitle': 'Homemade cakes, pastries & fruit specialties',
+    'hero-cta1': 'View Menu', 'hero-cta2': 'Find Us',
+    'scroll': 'Scroll',
+    'badge-years': 'years<br>of tradition',
+    'intro-tag': 'Our Story',
+    'intro-title-1': 'A Tradition of Taste', 'intro-title-2': 'from heart to heart',
+    'intro-p1': 'The fruit confectionery of Hana Rašínová is a family business with a long tradition in the heart of Prague 6 – Bubeneč. Our recipes have been passed down from generation to generation, and every product is made with love and care.',
+    'intro-p2': 'We specialise in homemade cakes, fresh pastries, fruit specialties and baked goods. Quality ingredients and traditional methods are the foundation of our work.',
+    'stat-years': 'Years of tradition', 'stat-homemade': 'Homemade', 'stat-love': 'With love',
+    'adv-tag': 'Why Choose Us', 'adv-title': 'Our Advantages',
+    'adv-lead': 'Every detail matters to us. Come and see for yourself.',
+    'adv1-title': 'Fresh Ingredients', 'adv1-desc': 'We use only fresh, locally sourced ingredients without artificial additives. Seasonal fruit straight from Czech gardens.',
+    'adv2-title': 'Handmade', 'adv2-desc': 'Every cake and pastry is made by hand with individual care. No industrial production – only artisan tradition.',
+    'adv3-title': 'Custom Cakes', 'adv3-desc': 'We create cakes exactly to your wishes – birthday, wedding, corporate. Free consultation.',
+    'adv4-title': '30+ Years of Tradition', 'adv4-desc': 'More than three decades of experience ensure every product meets the highest expectations.',
+    'adv5-title': 'Made to Order', 'adv5-desc': 'Everything is prepared to order, guaranteeing maximum freshness at the time of handover.',
+    'adv6-title': 'Family Atmosphere', 'adv6-desc': 'Warm, friendly service and a homely atmosphere – you always feel right at home with us.',
+    'srv-tag': 'What We Offer', 'srv-title': 'Our Services',
+    'srv-lead': 'From custom cakes to daily fresh treats – we have everything your taste desires.',
+    'srv1-title': 'Custom Cakes', 'srv1-desc': 'Birthday, wedding, corporate – every cake is unique.',
+    'srv2-title': 'Daily Pastries', 'srv2-desc': 'Fresh slices, eclairs and other treats every day.',
+    'srv3-title': 'Fruit Specialties', 'srv3-desc': 'Seasonal fruit in its finest form – fruit cakes and desserts.',
+    'srv4-title': 'Baked Goods', 'srv4-desc': 'Fresh buns, kolaches, strudel and traditional Czech baked goods.',
+    'srv5-title': 'Gift Packaging', 'srv5-desc': 'Beautifully packaged gifts from the confectionery for your loved ones.',
+    'srv6-title': 'Seating & Coffee', 'srv6-desc': 'Pleasant seating with excellent coffee and fresh pastries.',
+    'assort-tag': 'Our Offer', 'assort-title': 'Assortment',
+    'assort-lead': 'Every day we prepare fresh specialties that will delight your taste buds.',
+    'filter-all': 'All', 'filter-cakes': 'Cakes', 'filter-pastry': 'Pastries', 'filter-fruit': 'Fruit', 'filter-baked': 'Baked',
+    'ac1-title': 'Fruit Cake', 'ac1-desc': 'Light sponge base with whipped cream and fresh seasonal fruit.', 'ac1-tag': 'Cakes',
+    'ac2-title': 'Éclair', 'ac2-desc': 'Classic éclair with vanilla cream and chocolate glaze.', 'ac2-tag': 'Pastries',
+    'ac3-title': 'Birthday Cake', 'ac3-desc': 'Personalised cake to your wishes – shape, inscription, decoration.', 'ac3-tag': 'Cakes',
+    'ac4-title': 'Fruit Basket', 'ac4-desc': 'Crispy tart with fresh fruit and vanilla custard cream.', 'ac4-tag': 'Fruit',
+    'ac5-title': 'Home Strudel', 'ac5-desc': 'Traditional apple strudel from puff pastry with raisins and cinnamon.', 'ac5-tag': 'Baked',
+    'ac6-title': 'Chocolate Slice', 'ac6-desc': 'Rich chocolate cake with ganache and decorative glaze.', 'ac6-tag': 'Pastries',
+    'ac7-title': 'Wedding Cake', 'ac7-desc': 'Elegant multi-tier cakes for your unforgettable day.', 'ac7-tag': 'Cakes',
+    'ac8-title': 'Home Kolaches', 'ac8-desc': 'Cottage cheese, plum jam or fruit kolaches from grandma\'s recipes.', 'ac8-tag': 'Baked',
+    'contact-tag': 'Find Us', 'contact-title': 'Visit Us',
+    'contact-addr-label': 'Address', 'contact-email-label': 'Email',
+    'contact-hours-label': 'Opening Hours', 'contact-hours': 'Mon–Fri: 8:00–18:00 | Sat: 9:00–14:00',
+    'contact-transport-label': 'Transport', 'contact-transport': 'Tram: Terronská | Bus: Terronská',
+    'footer-love': 'Made with love in Prague 🍰',
+    'marquee': ['Homemade Cakes', 'Fresh Pastries', 'Fruit Specialties', 'Prague 6 – Bubeneč', 'Family Tradition since 1993', 'Custom Cakes']
+  },
+  de: {
+    'brand': 'Obstbäckerei',
+    'brand-sub': 'Hana Rašínová · Prag 6',
+    'nav-about': 'Über uns', 'nav-adv': 'Vorteile', 'nav-services': 'Leistungen',
+    'nav-assort': 'Sortiment', 'nav-contact': 'Kontakt',
+    'hero-eyebrow': 'Familiäre Konditorei · Prag 6 · seit 1993',
+    'hero-title-1': 'Süße Momente', 'hero-title-2': 'voller Liebe',
+    'hero-subtitle': 'Hausgemachte Torten, Gebäck & Obstspezialitäten',
+    'hero-cta1': 'Sortiment ansehen', 'hero-cta2': 'Uns finden',
+    'scroll': 'Scrollen',
+    'badge-years': 'Jahre<br>Tradition',
+    'intro-tag': 'Unsere Geschichte',
+    'intro-title-1': 'Geschmackstradition', 'intro-title-2': 'von Herz zu Herz',
+    'intro-p1': 'Die Obstbäckerei von Hana Rašínová ist ein Familienbetrieb mit langer Tradition im Herzen von Prag 6 – Bubeneč. Unsere Rezepte werden von Generation zu Generation weitergegeben.',
+    'intro-p2': 'Wir spezialisieren uns auf hausgemachte Torten, frisches Gebäck, Obstspezialitäten und Backwaren. Qualitätszutaten und traditionelle Methoden sind die Grundlage unserer Arbeit.',
+    'stat-years': 'Jahre Tradition', 'stat-homemade': 'Hausgemacht', 'stat-love': 'Mit Liebe',
+    'adv-tag': 'Warum wir', 'adv-title': 'Unsere Vorteile',
+    'adv-lead': 'Jedes Detail ist uns wichtig. Überzeugen Sie sich selbst.',
+    'adv1-title': 'Frische Zutaten', 'adv1-desc': 'Wir verwenden nur frische, regional bezogene Zutaten ohne künstliche Zusätze.',
+    'adv2-title': 'Handgemacht', 'adv2-desc': 'Jede Torte und jedes Gebäck wird von Hand gefertigt. Keine industrielle Produktion – nur handwerkliche Tradition.',
+    'adv3-title': 'Torten nach Maß', 'adv3-desc': 'Wir fertigen Torten genau nach Ihren Wünschen – Geburtstag, Hochzeit, Firmen. Kostenlose Beratung.',
+    'adv4-title': '30+ Jahre Tradition', 'adv4-desc': 'Mehr als drei Jahrzehnte Erfahrung gewährleisten, dass jedes Produkt höchsten Ansprüchen genügt.',
+    'adv5-title': 'Auf Bestellung', 'adv5-desc': 'Alles wird auf Bestellung zubereitet, um maximale Frische bei der Übergabe zu gewährleisten.',
+    'adv6-title': 'Familiäre Atmosphäre', 'adv6-desc': 'Freundlicher Service und heimelige Atmosphäre – bei uns fühlen Sie sich immer wie zu Hause.',
+    'srv-tag': 'Unser Angebot', 'srv-title': 'Unsere Leistungen',
+    'srv-lead': 'Von bestellten Torten bis zu täglich frischen Leckereien – wir haben alles, was Ihr Gaumen begehrt.',
+    'srv1-title': 'Torten auf Bestellung', 'srv1-desc': 'Geburtstag, Hochzeit, Firmen – jede Torte ist ein Original.',
+    'srv2-title': 'Tägliches Gebäck', 'srv2-desc': 'Frische Stücke, Eclairs und andere Köstlichkeiten täglich.',
+    'srv3-title': 'Obstspezialitäten', 'srv3-desc': 'Saisonales Obst auf feinste Art – Obsttorten und Desserts.',
+    'srv4-title': 'Hausgebäck', 'srv4-desc': 'Frische Brötchen, Kolaches, Strudel und traditionelles tschechisches Gebäck.',
+    'srv5-title': 'Geschenkverpackung', 'srv5-desc': 'Schön verpackte Geschenke aus der Konditorei für Ihre Lieben.',
+    'srv6-title': 'Sitzbereich & Kaffee', 'srv6-desc': 'Angenehme Sitzgelegenheit mit ausgezeichnetem Kaffee und frischem Gebäck.',
+    'assort-tag': 'Unser Angebot', 'assort-title': 'Sortimentsauswahl',
+    'assort-lead': 'Täglich bereiten wir frische Spezialitäten, die Ihre Geschmacksknospen erfreuen.',
+    'filter-all': 'Alle', 'filter-cakes': 'Torten', 'filter-pastry': 'Gebäck', 'filter-fruit': 'Obst', 'filter-baked': 'Backwaren',
+    'ac1-title': 'Obsttorte', 'ac1-desc': 'Leichter Biskuitboden mit Schlagsahne und frischem Saisonobst.', 'ac1-tag': 'Torten',
+    'ac2-title': 'Eclair', 'ac2-desc': 'Klassischer Eclair mit Vanillecreme und Schokoladenglasur.', 'ac2-tag': 'Gebäck',
+    'ac3-title': 'Geburtstagstorte', 'ac3-desc': 'Personalisierte Torte nach Ihren Wünschen – Form, Beschriftung, Dekoration.', 'ac3-tag': 'Torten',
+    'ac4-title': 'Obstkörbechen', 'ac4-desc': 'Knuspriges Törtchen mit frischem Obst und Vanillecreme.', 'ac4-tag': 'Obst',
+    'ac5-title': 'Hausgemachter Strudel', 'ac5-desc': 'Traditioneller Apfelstrudel aus Blätterteig mit Rosinen und Zimt.', 'ac5-tag': 'Backwaren',
+    'ac6-title': 'Schokoladenschnitte', 'ac6-desc': 'Reichhaltiger Schokoladenkuchen mit Ganache und dekorativer Glasur.', 'ac6-tag': 'Gebäck',
+    'ac7-title': 'Hochzeitstorte', 'ac7-desc': 'Elegante mehrstöckige Torten für Ihren unvergesslichen Tag.', 'ac7-tag': 'Torten',
+    'ac8-title': 'Hauskolaches', 'ac8-desc': 'Quark-, Pflaumenmarmeladen- oder Obstkolaches nach Omas Rezepten.', 'ac8-tag': 'Backwaren',
+    'contact-tag': 'Wo wir sind', 'contact-title': 'Besuchen Sie uns',
+    'contact-addr-label': 'Adresse', 'contact-email-label': 'E-Mail',
+    'contact-hours-label': 'Öffnungszeiten', 'contact-hours': 'Mo–Fr: 8:00–18:00 | Sa: 9:00–14:00',
+    'contact-transport-label': 'Anfahrt', 'contact-transport': 'Straßenbahn: Terronská | Bus: Terronská',
+    'footer-love': 'Mit Liebe in Prag gemacht 🍰',
+    'marquee': ['Hausgemachte Torten', 'Frisches Gebäck', 'Obstspezialitäten', 'Prag 6 – Bubeneč', 'Familientradition seit 1993', 'Torten auf Bestellung']
+  },
+  ru: {
+    'brand': 'Фруктовая Кондитерская',
+    'brand-sub': 'Хана Рашинова · Прага 6',
+    'nav-about': 'О нас', 'nav-adv': 'Преимущества', 'nav-services': 'Услуги',
+    'nav-assort': 'Ассортимент', 'nav-contact': 'Контакты',
+    'hero-eyebrow': 'Семейная кондитерская · Прага 6 · с 1993 года',
+    'hero-title-1': 'Сладкие мгновения', 'hero-title-2': 'полные любви',
+    'hero-subtitle': 'Домашние торты, пирожные и фруктовые специалитеты',
+    'hero-cta1': 'Смотреть ассортимент', 'hero-cta2': 'Найти нас',
+    'scroll': 'Листать',
+    'badge-years': 'лет<br>традиций',
+    'intro-tag': 'Наша история',
+    'intro-title-1': 'Традиция вкуса', 'intro-title-2': 'от сердца к сердцу',
+    'intro-p1': 'Фруктовая кондитерская Ханы Рашиновой — семейное предприятие с богатой традицией в самом сердце Праги 6 — Бубенеч. Наши рецепты передаются из поколения в поколение, и каждое изделие готовится с любовью и заботой.',
+    'intro-p2': 'Мы специализируемся на тортах собственного производства, свежей выпечке, фруктовых специалитетах и домашней сдобе. Качество ингредиентов и традиционные методы — основа нашей работы.',
+    'stat-years': 'Лет традиций', 'stat-homemade': 'Собственное производство', 'stat-love': 'С любовью',
+    'adv-tag': 'Почему мы', 'adv-title': 'Наши преимущества',
+    'adv-lead': 'Каждая деталь важна для нас. Приходите убедиться лично.',
+    'adv1-title': 'Свежие ингредиенты', 'adv1-desc': 'Используем только свежие местные продукты без искусственных добавок. Сезонные фрукты прямо из чешских садов.',
+    'adv2-title': 'Ручная работа', 'adv2-desc': 'Каждый торт и каждое пирожное изготовлено вручную с индивидуальной заботой. Только ремесленная традиция.',
+    'adv3-title': 'Торты на заказ', 'adv3-desc': 'Изготовим торт по вашим пожеланиям — ко дню рождения, свадьбе, корпоративным мероприятиям. Консультация бесплатно.',
+    'adv4-title': '30+ лет традиций', 'adv4-desc': 'Более трёх десятилетий опыта гарантируют, что каждое изделие оправдает самые высокие ожидания.',
+    'adv5-title': 'Под заказ', 'adv5-desc': 'Всё готовится под заказ, чтобы гарантировать максимальную свежесть при передаче каждый день.',
+    'adv6-title': 'Семейная атмосфера', 'adv6-desc': 'Приветливый сервис и домашняя атмосфера — у нас вы всегда чувствуете себя как дома.',
+    'srv-tag': 'Что мы предлагаем', 'srv-title': 'Наши услуги',
+    'srv-lead': 'От тортов на заказ до ежедневных свежих угощений — у нас есть всё, что требует ваш вкус.',
+    'srv1-title': 'Торты на заказ', 'srv1-desc': 'На день рождения, свадьбу, корпоратив — каждый торт уникален.',
+    'srv2-title': 'Ежедневная выпечка', 'srv2-desc': 'Свежие пирожные, эклеры и другие лакомства каждый день.',
+    'srv3-title': 'Фруктовые специалитеты', 'srv3-desc': 'Сезонные фрукты в прекраснейшем виде — фруктовые торты и десерты.',
+    'srv4-title': 'Домашняя выпечка', 'srv4-desc': 'Свежие булочки, колачи, штрудель и традиционная чешская выпечка.',
+    'srv5-title': 'Подарочная упаковка', 'srv5-desc': 'Красиво упакованные подарки из кондитерской для ваших близких.',
+    'srv6-title': 'Посиделки & кофе', 'srv6-desc': 'Приятный отдых с отличным кофе и свежей выпечкой.',
+    'assort-tag': 'Наше предложение', 'assort-title': 'Выбор из ассортимента',
+    'assort-lead': 'Каждый день мы готовим свежие специалитеты, которые порадуют ваши вкусовые рецепторы.',
+    'filter-all': 'Всё', 'filter-cakes': 'Торты', 'filter-pastry': 'Пирожные', 'filter-fruit': 'Фрукты', 'filter-baked': 'Выпечка',
+    'ac1-title': 'Фруктовый торт', 'ac1-desc': 'Лёгкий бисквитный корж со взбитыми сливками и свежими сезонными фруктами.', 'ac1-tag': 'Торты',
+    'ac2-title': 'Эклер', 'ac2-desc': 'Классический эклер с ванильным кремом и шоколадной глазурью.', 'ac2-tag': 'Пирожные',
+    'ac3-title': 'Торт на день рождения', 'ac3-desc': 'Персонализированный торт по вашим пожеланиям — форма, надпись, декор.', 'ac3-tag': 'Торты',
+    'ac4-title': 'Фруктовая корзинка', 'ac4-desc': 'Хрустящий тарталет со свежими фруктами и ванильным кремом.', 'ac4-tag': 'Фрукты',
+    'ac5-title': 'Домашний штрудель', 'ac5-desc': 'Традиционный яблочный штрудель из слоёного теста с изюмом и корицей.', 'ac5-tag': 'Выпечка',
+    'ac6-title': 'Шоколадное пирожное', 'ac6-desc': 'Насыщенный шоколадный кекс с ганашем и декоративной глазурью.', 'ac6-tag': 'Пирожные',
+    'ac7-title': 'Свадебный торт', 'ac7-desc': 'Элегантные многоярусные торты для вашего незабываемого дня.', 'ac7-tag': 'Торты',
+    'ac8-title': 'Домашние колачи', 'ac8-desc': 'Творожные, сливовые или фруктовые колачи по бабушкиным рецептам.', 'ac8-tag': 'Выпечка',
+    'contact-tag': 'Где мы находимся', 'contact-title': 'Посетите нас',
+    'contact-addr-label': 'Адрес', 'contact-email-label': 'E-mail',
+    'contact-hours-label': 'Часы работы', 'contact-hours': 'Пн–Пт: 8:00–18:00 | Сб: 9:00–14:00',
+    'contact-transport-label': 'Транспорт', 'contact-transport': 'Трамвай: Terronská | Автобус: Terronská',
+    'footer-love': 'Сделано с любовью в Праге 🍰',
+    'marquee': ['Домашние торты', 'Свежая выпечка', 'Фруктовые специалитеты', 'Прага 6 – Бубенеч', 'Семейная традиция с 1993', 'Торты на заказ']
+  }
+};
+
+let currentLang = 'cs';
+
+function setLang(lang) {
+  currentLang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (i18n[lang][key] !== undefined) {
+      el.innerHTML = i18n[lang][key];
+    }
+  });
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll(`.lang-btn`).forEach(b => {
+    if (b.textContent.toLowerCase() === lang) b.classList.add('active');
+  });
+  updateMarquee(lang);
+}
+
+function updateMarquee(lang) {
+  const items = i18n[lang].marquee;
+  const track = document.getElementById('marquee-track');
+  const doubled = [...items, ...items];
+  track.innerHTML = doubled.map(t => `<span class="marquee-item">${t}</span>`).join('');
+}
+
+// ─── PRELOADER ───────────────────────────────────────────────────
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('preloader').classList.add('hidden');
+    updateMarquee('cs');
+  }, 2000);
+});
+
+// ─── CURSOR ──────────────────────────────────────────────────────
+const cursor = document.getElementById('cursor');
+const cursorRing = document.getElementById('cursor-ring');
+let mx = 0, my = 0, cx = 0, cy = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+function animateCursor() {
+  cx += (mx - cx) * .15; cy += (my - cy) * .15;
+  cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+  cursorRing.style.left = cx + 'px'; cursorRing.style.top = cy + 'px';
+  requestAnimationFrame(animateCursor);
+}
+animateCursor();
+
+// ─── PARTICLES ───────────────────────────────────────────────────
+const canvas = document.getElementById('particles-canvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+const COLORS = ['rgba(232,165,152,.6)', 'rgba(201,169,110,.5)', 'rgba(107,143,107,.4)', 'rgba(201,101,90,.4)'];
+for (let i = 0; i < 55; i++) {
+  particles.push({
+    x: Math.random() * window.innerWidth,
+    y: Math.random() * window.innerHeight,
+    r: Math.random() * 3 + 1,
+    vx: (Math.random() - .5) * .4,
+    vy: (Math.random() - .5) * .4,
+    color: COLORS[Math.floor(Math.random() * COLORS.length)],
+    alpha: Math.random() * .5 + .2
+  });
+}
+
+function drawParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0) p.x = canvas.width;
+    if (p.x > canvas.width) p.x = 0;
+    if (p.y < 0) p.y = canvas.height;
+    if (p.y > canvas.height) p.y = 0;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = p.color;
+    ctx.fill();
+  });
+  // draw connections
+  particles.forEach((p, i) => {
+    particles.slice(i+1).forEach(q => {
+      const d = Math.hypot(p.x-q.x, p.y-q.y);
+      if (d < 120) {
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(q.x, q.y);
+        ctx.strokeStyle = `rgba(201,169,110,${.08 * (1 - d/120)})`;
+        ctx.lineWidth = .8;
+        ctx.stroke();
+      }
+    });
+  });
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+// ─── PETALS ──────────────────────────────────────────────────────
+const petalsEl = document.getElementById('petals');
+const petalEmojis = ['🌸', '🌺', '✿', '❀', '🌼'];
+for (let i = 0; i < 12; i++) {
+  const p = document.createElement('div');
+  p.className = 'petal';
+  p.style.left = Math.random() * 100 + 'vw';
+  p.style.animationDuration = (Math.random() * 8 + 10) + 's';
+  p.style.animationDelay = (Math.random() * 10) + 's';
+  p.style.fontSize = (Math.random() * .8 + .8) + 'rem';
+  p.style.opacity = Math.random() * .4 + .2;
+  p.textContent = petalEmojis[Math.floor(Math.random() * petalEmojis.length)];
+  petalsEl.appendChild(p);
+}
+
+// ─── SCROLL REVEAL ───────────────────────────────────────────────
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+}, { threshold: .12 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+// ─── ASSORTMENT FILTER ───────────────────────────────────────────
+function filterCards(cat) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  document.querySelectorAll('.assort-card').forEach(card => {
+    const show = cat === 'all' || card.dataset.cat === cat ||
+      (cat === 'dorty' && card.dataset.cat === 'dorty') ||
+      (cat === 'zakusky' && card.dataset.cat === 'zakusky') ||
+      (cat === 'ovoce' && card.dataset.cat === 'ovoce') ||
+      (cat === 'pečivo' && card.dataset.cat === 'pečivo');
+    card.style.display = show ? '' : 'none';
+    if (show) { card.style.animation = 'cardPop .4s ease forwards'; }
+  });
+}
+
+// ─── HAMBURGER ───────────────────────────────────────────────────
+function toggleMenu() {
+  document.getElementById('hamburger').classList.toggle('open');
+  document.getElementById('mobile-menu').classList.toggle('open');
+}
+</script>
+</body>
+</html>
